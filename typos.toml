@@ -2,3 +2,9 @@
 struc = "struc"
 lod = "lod"
 iy = "iy"
+
+[default.extend-words]
+# Level of detail: appears inside min_lod / max_lod / lod_min_clamp,
+# so it must be allowed at the word level, not the identifier level.
+lod = "lod"
+struc = "struc"
