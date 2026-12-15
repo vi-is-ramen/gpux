@@ -1,4 +1,4 @@
-<div align="center"><img width="128" src="docs/gpux-logo.svg" alt="GPUX Logo"><h1>GPUX</h1><p>The GPU abstraction library</p></div>
+<div align="center"><img width="128" src="docs/gpux-logo.svg" alt="GPUX Logo"><h1>GPUX</h1><p>The GPU abstraction library</p><p><a href="https://crates.io/crates/gpux"><img alt="crates.io" src="https://img.shields.io/crates/v/gpux.svg"></a><a href="https://docs.rs/gpux"><img alt="docs.rs" src="https://img.shields.io/docsrs/gpux.svg"></a><a href="https://github.com/vi-is-ramen/gpux/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/vi-is-ramen/gpux/ci.yml?branch=main&amp;label=ci"></a><a href="https://github.com/vi-is-ramen/gpux/blob/main/Cargo.toml"><img alt="MSRV 1.88" src="https://img.shields.io/badge/msrv-1.88-blue.svg"></a><a href="#"><img alt="wgpu 31.0.1" src="https://img.shields.io/badge/wgpu-31.0.1-blueviolet.svg"></a><a href="LICENSE-MIT"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a></p></div>
 
 ![A path-traced room rendered by gpux](docs/example-room-screenshot.png)
 
