@@ -202,26 +202,35 @@ jobs:
     env:
       GPUX_SOFTWARE: 1
       WGPU_BACKEND: vulkan
+      WINIT_UNIX_BACKEND: x11
       VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
       VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
     steps:
-      - uses: actions/checkout@v7
-      - name: Software Vulkan and a virtual display
+      - uses: actions/checkout@v9
+      - name: Software Vulkan, Xvfb and winit runtime libraries
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            mesa-vulkan-drivers libvulkan1 xvfb \
-            libx11-dev libxkbcommon-dev libwayland-dev pkg-config
+            mesa-vulkan-drivers libvulkan1 vulkan-tools \
+            xvfb \
+            libx11-6 libx11-xcb1 libxcb1 libxcb-dri3-0 libxcb-present0 libxcb-shm0 \
+            libxkbcommon0 libxkbcommon-x11-0 \
+            libxkbcommon-dev libxkbcommon-x11-dev \
+            libwayland-client0 libwayland-cursor0 libwayland-egl1 \
+            pkg-config
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
           key: smoke
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Libraries winit will dlopen
+        run: ldconfig -p | grep -E 'xkbcommon|libvulkan|libwayland' || true
       - run: cargo build -p gpux --example breakout --locked
       - name: Ten seconds of breakout under Xvfb
         run: |
           set +e
-          xvfb-run -a timeout --signal=TERM 10s ./target/debug/examples/breakout
+          xvfb-run -a -s "-screen 0 1280x1024x24" \
+            timeout --signal=TERM 10s ./target/debug/examples/breakout
           code=$?
           echo "exit code: $code"
           # 124 = the timeout killed a healthy event loop; anything else is a bug.
