@@ -21,7 +21,7 @@ pub(crate) fn compile(gpu: &Gpu, label: Option<&str>, code: &str) -> Result<wgpu
     })?;
     // Native backends answer at once; where the answer is not ready
     // (the web) the latched validation error is reported as before.
-    let info = shield(|| Ok(wait::poll_once(module.get_compilation_info())))?;
+    let info = shield(|| Ok(compilation_info(gpu, &module)))?;
     if let Some(info) = info {
         let report: Vec<String> = info
             .messages
@@ -65,4 +65,35 @@ fn describe(code: &str, message: &wgpu::CompilationMessage) -> String {
         }
         None => format!("error: {}", message.message),
     }
+}
+
+/// Waits for the compilation info of `module`, driving the device.
+///
+/// wgpu 31 defers parsing: `create_shader_module` can return a module whose
+/// errors only surface through `get_compilation_info`, and that future needs
+/// the device to make progress. Bounded like the other waits (ARCHITECTURE,
+/// section 6); on timeout the latched backend error is the fallback.
+#[cfg(all(feature = "wgsl", not(target_arch = "wasm32")))]
+fn compilation_info(gpu: &Gpu, module: &wgpu::ShaderModule) -> Option<wgpu::CompilationInfo> {
+    use std::time::{Duration, Instant};
+
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let mut future = std::pin::pin!(module.get_compilation_info());
+    loop {
+        if let Some(info) = wait::poll_once(future.as_mut()) {
+            return Some(info);
+        }
+        let _ = gpu.device().poll(wgpu::PollType::Poll);
+        if Instant::now() >= deadline {
+            return wait::poll_once(future.as_mut());
+        }
+        std::thread::yield_now();
+    }
+}
+
+/// On the web the browser cannot block; one poll, then the latched error.
+#[cfg(all(feature = "wgsl", target_arch = "wasm32"))]
+fn compilation_info(_gpu: &Gpu, module: &wgpu::ShaderModule) -> Option<wgpu::CompilationInfo> {
+    let mut future = std::pin::pin!(module.get_compilation_info());
+    wait::poll_once(future.as_mut())
 }

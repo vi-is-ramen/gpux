@@ -140,11 +140,10 @@ pub(crate) fn wait_blocking(
     Ok(Err("mapping did not complete".to_owned()))
 }
 
-/// Polls `future` once with a no-op waker; `None` if it is not ready.
-pub(crate) fn poll_once<F: Future>(future: F) -> Option<F::Output> {
-    let mut future = std::pin::pin!(future);
+/// Polls a pinned future once with a no-op waker; `None` if it is not ready.
+pub(crate) fn poll_once<F: Future>(future: Pin<&mut F>) -> Option<F::Output> {
     let mut cx = Context::from_waker(Waker::noop());
-    match future.as_mut().poll(&mut cx) {
+    match future.poll(&mut cx) {
         Poll::Ready(value) => Some(value),
         Poll::Pending => None,
     }

@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: rep
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: rep
+    groups:
+      cargo-minor:
+        update-types: [minor, patch]
+    ignore:
+      # A wgpu major bump is a deliberate gpux minor release (STRATEGY Part 4,
+      # versioning metadata), not an automated PR.
+      - dependency-name: wgpu
+        update-types: ["version-update:semver-major"]

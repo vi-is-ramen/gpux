@@ -9,6 +9,7 @@ use crate::{
     error::Result,
     gpu::Gpu,
     query::{self, TimestampMark},
+    shader,
     util::shield,
 };
 
@@ -90,20 +91,18 @@ impl Kernel {
     /// Compiles with WGSL support enabled.
     #[cfg(feature = "wgsl")]
     fn compile(gpu: &Gpu, spec: &KernelSpec) -> Result<Kernel> {
+        let module = shader::compile(gpu, spec.label.as_deref(), &spec.code)?;
         shield(|| {
-            let device = gpu.device();
-            let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-                label: spec.label.as_deref(),
-                source: wgpu::ShaderSource::Wgsl(spec.code.as_str().into()),
-            });
-            let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-                label: spec.label.as_deref(),
-                layout: None,
-                module: &module,
-                entry_point: Some(spec.entry.as_str()),
-                compilation_options: Default::default(),
-                cache: None,
-            });
+            let pipeline = gpu
+                .device()
+                .create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+                    label: spec.label.as_deref(),
+                    layout: None,
+                    module: &module,
+                    entry_point: Some(spec.entry.as_str()),
+                    compilation_options: Default::default(),
+                    cache: None,
+                });
             Ok(Kernel {
                 gpu: gpu.clone(),
                 module,
@@ -175,6 +174,7 @@ impl Kernel {
         spec: &DispatchSpec,
     ) -> Result<()> {
         binding::ensure_same_gpu(&self.gpu, &spec.bindings)?;
+        binding::ensure_same_gpu(&self.gpu, &spec.shared)?;
         let indirect = match &spec.indirect {
             Some(buffer) => {
                 if !self.gpu.same(buffer.gpu()) {
@@ -216,7 +216,7 @@ impl Kernel {
                 &self.gpu,
                 &|index| self.pipeline.get_bind_group_layout(index),
                 &spec.bindings,
-                &[],
+                &spec.shared,
             )?;
             let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
                 label: Some("gpux-dispatch"),

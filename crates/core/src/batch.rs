@@ -22,6 +22,7 @@ use crate::{
 /// fail later for reasons gpux can check.
 ///
 /// ```no_run
+/// # extern crate gpux_core as gpux;
 /// # fn demo(gpu: &gpux::Gpu, a: &gpux::Buffer, b: &gpux::Buffer) -> gpux::Result<()> {
 /// let mut batch = gpu.batch()?;
 /// batch.copy_buffer(a, 0, b, 0, a.len())?;

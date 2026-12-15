@@ -6,7 +6,7 @@
 //!
 //! ```no_run
 //! # fn main() -> gpux::Result<()> {
-//! use gpux::{Gpu, GpuOptions, Kernel, KernelSpec};
+//! use gpux::*;
 //!
 //! let gpu = Gpu::open_blocking(GpuOptions::build().finish())?;
 //!
@@ -27,7 +27,7 @@
 //!     .finish()
 //!     .expect("code was provided");
 //!
-//! let kernel = Kernel::new(&gpu, &spec)?;
+//! let kernel = gpu.create_kernel(&spec)?;
 //! kernel.dispatch(&[&data], [4, 1, 1])?;
 //! let doubled = data.read_blocking()?;
 //! assert_eq!(doubled.len(), 16);

@@ -31,7 +31,7 @@ pub enum ErrorKind {
     /// a new one.
     DeviceLost,
     /// The window surface was lost and must be recreated with
-    /// [`Canvas::new`](crate::Canvas::new). Existing buffers, images and
+    /// [`Canvas::open`](crate::Canvas::open). Existing buffers, images and
     /// pipelines stay valid.
     SurfaceLost,
     /// A gpux invariant was violated; this is a gpux bug.
