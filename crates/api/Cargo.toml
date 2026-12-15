@@ -1,0 +1,102 @@
+[package]
+name = "gpux"
+description = "GPU abstraction library" # (kinda)
+readme = "../../README.md"
+version = { workspace = true }
+rust-version = { workspace = true }
+edition = { workspace = true }
+license = { workspace = true }
+repository = { workspace = true }
+
+[lints]
+workspace = true
+
+[features]
+default = [
+    "std",
+    "dx12",
+    "metal",
+    "gles",
+    "vulkan",
+    "wgsl",
+    "webgpu",
+]
+
+## Enables the DX12 backend on Windows.
+dx12 = ["imp/dx12"]
+
+## Enables the Metal backend on macOS & iOS.
+metal = ["imp/metal"]
+
+## Enables the Vulkan backend on Windows, Linux, and Android.
+vulkan = ["imp/vulkan"]
+
+## Enables the OpenGL/GLES backend on Windows, Linux, Android, and Emscripten.
+gles = ["imp/gles"]
+
+## Enables the WebGPU backend on WebAssembly.
+webgpu = ["web", "imp/webgpu"]
+
+## Enables the GLES backend on macOS only for use with ANGLE.
+angle = ["imp/angle"]
+
+## Enables the Vulkan backend on macOS & iOS only for use with MoltenVK.
+vulkan-portability = ["imp/vulkan-portability"]
+
+## Enables the GLES backend on WebAssembly only.
+webgl = ["web", "imp/webgl"]
+
+## Support creating textures from DRM display/window handles.
+drm = ["imp/drm"]
+
+## Enables the noop backend for testing.
+noop = ["imp/noop"]
+
+## Enables the custom backend hook.
+custom = ["imp/custom"]
+
+## Enable accepting SPIR-V shaders as input.
+spirv = ["imp/spirv"]
+
+## Enable accepting GLSL shaders as input.
+glsl = ["imp/glsl"]
+
+## Enable accepting WGSL shaders as input.
+wgsl = ["imp/wgsl"]
+
+## Apply run-time checks, even in release builds.
+strict_asserts = ["imp/strict_asserts"]
+
+## Enables serialization via serde on common wgpu types.
+serde = ["imp/serde"]
+
+## Allow writing of trace capture files.
+trace = ["serde", "imp/trace"]
+
+## Enables statically linking DXC.
+static-dxc = ["imp/static-dxc"]
+
+## Internally count resources and events for debugging purposes.
+counters = ["imp/counters"]
+
+## Implement Send and Sync on Wasm, but only if atomics are not enabled.
+fragile-send-sync-non-atomic-wasm = ["imp/fragile-send-sync-non-atomic-wasm"]
+
+## Use web-specific libraries on WASM.
+web = ["imp/web"]
+
+## Enables use of the standard library within wgpu and its dependencies.
+std = ["imp/std"]
+
+## Enables the exhaust method for TextureFormat of wgpu-types.
+exhaust = ["imp/exhaust"]
+
+## Enables unsafe as_raw escape hatches exposing underlying wgpu handles.
+unsafe-raw = ["imp/unsafe-raw"]
+
+[dependencies]
+imp = { workspace = true }
+
+[dev-dependencies]
+winit = "0.30.13"
+env_logger = "0.11"

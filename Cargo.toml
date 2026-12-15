@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+rust-version = "1.88"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/vi-is-ramen/gpux/"
+
+[workspace.lints]
+rust = { missing_debug_implementations = "warn", missing_docs = "deny" }
+
+[workspace.dependencies]
+mac = { version = "0.1.0", path = "crates/macros", package = "gpux-macros" }
+imp = { version = "0.1.0", path = "crates/core"  , package = "gpux-core"   }
+
+raw-window-handle = "0.6"
+
+wgpu = { version = "31.0.1" }
+
+syn = { version = "3", features = ["full"] }
+quote = { version = "1" }
+proc-macro2 = { version = "1" }
