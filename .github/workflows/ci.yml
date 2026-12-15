@@ -173,25 +173,32 @@ jobs:
       GPUX_REQUIRE_GPU: 1
       GPUX_SOFTWARE: 1
       WGPU_BACKEND: vulkan
-      VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
-      VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v9
       - name: Software Vulkan
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            mesa-vulkan-drivers libvulkan1 vulkan-tools \
-            libx11-dev libxkbcommon-dev libwayland-dev pkg-config
+            libvulkan1 mesa-vulkan-drivers vulkan-tools \
+            libx11-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev pkg-config
+      - name: Vulkan pre-flight
+        env:
+          VK_LOADER_DEBUG: warn,error
+        run: |
+          set -eu
+          echo "== loader =="
+          ldconfig -p | grep -i libvulkan || {
+            echo "::error::libvulkan.so.1 is missing (install libvulkan1)"; exit 1; }
+          echo "== ICD manifests =="
+          ls -l /usr/share/vulkan/icd.d/
+          echo "== adapters =="
+          vulkaninfo --summary
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
           key: gpu
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: Adapter report
-        continue-on-error: true
-        run: vulkaninfo --summary
-      - name: GPU suite (single threaded, software adapter required)
+      - name: GPU suite
         run: cargo test -p gpux-core --test gpu --locked -- --test-threads=1 --nocapture
 
   smoke:
